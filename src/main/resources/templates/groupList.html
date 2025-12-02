@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Список групп</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.35), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(236, 72, 153, 0.35), transparent 55%),
+        linear-gradient(135deg, #0f172a, #020617);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      color: #e5e7eb;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 700px;
+      background: rgba(15, 23, 42, 0.92);
+      border-radius: 24px;
+      padding: 24px 26px 26px;
+      box-shadow: 0 24px 80px rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      backdrop-filter: blur(18px);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    thead {
+      background: linear-gradient(90deg, rgba(55, 65, 81, 0.95), rgba(30, 64, 175, 0.9));
+    }
+
+    th, td {
+      padding: 10px 12px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(55, 65, 81, 0.85);
+    }
+
+    th {
+      text-align: left;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    tbody tr:hover {
+      background: rgba(30, 64, 175, 0.25);
+    }
+
+    .back-link {
+      display: inline-flex;
+      margin-top: 14px;
+      font-size: 13px;
+      color: #a5b4fc;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+<main class="page">
+  <h1>Список групп</h1>
+  <p class="subtitle">Вторая сущность: группы студентов</p>
+
+  <!-- добавление группы -->
+  <section style="margin-bottom: 18px;">
+    <form action="/groups/add" method="post" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+      <input type="text" name="name" placeholder="Название группы" required
+             style="padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.7); background: rgba(15,23,42,0.9); color:#e5e7eb; font-size: 13px;">
+      <input type="text" name="curator" placeholder="Куратор" required
+             style="padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.7); background: rgba(15,23,42,0.9); color:#e5e7eb; font-size: 13px;">
+      <button type="submit"
+              style="border:none; border-radius:999px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer;
+                     background:linear-gradient(135deg,#4f46e5,#6366f1); color:#fff;">
+        Добавить группу
+      </button>
+    </form>
+  </section>
+
+  <!-- поиск и фильтрация -->
+  <section style="margin-bottom: 14px;">
+    <form action="/groups" method="get" style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <input type="text" name="name" placeholder="Название группы"
+               th:value="${nameFilter}"
+               style="padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.7); background: rgba(15,23,42,0.9); color:#e5e7eb; font-size: 13px;">
+        <input type="text" name="curator" placeholder="Куратор"
+               th:value="${curatorFilter}"
+               style="padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.7); background: rgba(15,23,42,0.9); color:#e5e7eb; font-size: 13px;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#9ca3af;">
+          <input type="checkbox" name="includeDeleted" th:checked="${includeDeleted}">
+          Показывать логически удалённые
+        </label>
+      </div>
+      <button type="submit"
+              style="border:none; border-radius:999px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer;
+                     background:#1f2937; color:#e5e7eb;">
+        Применить фильтр
+      </button>
+    </form>
+  </section>
+
+  <!-- таблица с множественным удалением -->
+  <form action="/groups/delete-many" method="post">
+    <table>
+      <thead>
+      <tr>
+        <th>Выбрать</th>
+        <th>ID</th>
+        <th>Название группы</th>
+        <th>Куратор</th>
+        <th>Статус / действия</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="group : ${groups}">
+        <td>
+          <input type="checkbox" name="ids" th:value="${group.id}">
+        </td>
+        <td th:text="${group.id}"></td>
+        <td th:text="${group.name}"></td>
+        <td th:text="${group.curator}"></td>
+        <td>
+          <span th:if="${group.deleted}" style="display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; background:rgba(248,113,113,0.15); color:#fecaca; margin-right:6px;">
+            логически удалена
+          </span>
+          <button type="submit"
+                  name="type"
+                  value="logical"
+                  formaction="/groups/delete"
+                  formmethod="post"
+                  th:formaction="@{/groups/delete(id=${group.id},type='logical')}"
+                  style="border:none; border-radius:999px; padding:4px 10px; font-size:12px; cursor:pointer; margin-right:4px;
+                         background:linear-gradient(135deg,#f97316,#ea580c); color:#fff;">
+            Логически
+          </button>
+          <button type="submit"
+                  name="type"
+                  value="physical"
+                  formaction="/groups/delete"
+                  formmethod="post"
+                  th:formaction="@{/groups/delete(id=${group.id},type='physical')}"
+                  style="border:none; border-radius:999px; padding:4px 10px; font-size:12px; cursor:pointer;
+                         background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff;">
+            Физически
+          </button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+      <button type="submit" name="type" value="logical"
+              style="border:none; border-radius:999px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer;
+                     background:linear-gradient(135deg,#f97316,#ea580c); color:#fff;">
+        Логически удалить отмеченные
+      </button>
+      <button type="submit" name="type" value="physical"
+              style="border:none; border-radius:999px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer;
+                     background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff;">
+        Физически удалить отмеченные
+      </button>
+    </div>
+  </form>
+
+  <!-- пагинация -->
+  <section style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#9ca3af;">
+    <span th:text="'Страница ' + (${currentPage} + 1) + ' из ' + (${totalPages} == 0 ? 1 : ${totalPages})"></span>
+    <div style="display:flex; gap:8px;">
+      <a th:if="${currentPage > 0}"
+         th:href="@{/groups(page=${currentPage - 1},name=${nameFilter},curator=${curatorFilter},includeDeleted=${includeDeleted})}"
+         class="back-link">
+        ◀ Предыдущая
+      </a>
+      <a th:if="${currentPage + 1 < totalPages}"
+         th:href="@{/groups(page=${currentPage + 1},name=${nameFilter},curator=${curatorFilter},includeDeleted=${includeDeleted})}"
+         class="back-link">
+        Следующая ▶
+      </a>
+    </div>
+  </section>
+
+  <a href="/students" class="back-link">← Назад к студентам</a>
+</main>
+</body>
+</html>
+
+

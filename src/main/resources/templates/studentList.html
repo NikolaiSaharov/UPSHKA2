@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Список студентов</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.35), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(236, 72, 153, 0.35), transparent 55%),
+        linear-gradient(135deg, #0f172a, #020617);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      color: #0f172a;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(15, 23, 42, 0.92);
+      border-radius: 24px;
+      padding: 26px 30px 30px;
+      box-shadow: 0 24px 80px rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      backdrop-filter: blur(18px);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      color: #e5e7eb;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    .section-title {
+      margin: 20px 0 10px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-row input[type="text"] {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      font-size: 14px;
+      min-width: 140px;
+    }
+
+    .form-row input:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.6);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(31, 41, 55, 0.9);
+      color: #e5e7eb;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(55, 65, 81, 0.95);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+    }
+
+    .btn-warning:hover {
+      background: linear-gradient(135deg, #c2410c, #ea580c);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    thead {
+      background: linear-gradient(90deg, rgba(55, 65, 81, 0.95), rgba(30, 64, 175, 0.9));
+    }
+
+    th, td {
+      padding: 10px 10px;
+      font-size: 13px;
+      text-align: left;
+      border-bottom: 1px solid rgba(55, 65, 81, 0.85);
+    }
+
+    th {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    tbody tr:hover {
+      background: rgba(30, 64, 175, 0.25);
+    }
+
+    .badge-deleted {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(248, 113, 113, 0.15);
+      color: #fecaca;
+      margin-left: 4px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pagination {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    .pagination-links {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pagination a {
+      font-size: 13px;
+      color: #a5b4fc;
+      color: #a5b4fc;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .pagination a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      .page {
+        padding: 20px 18px 22px;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Журнал студентов</h1>
+      <p class="subtitle">Добавление, поиск, фильтрация и удаление записей</p>
+    </div>
+    <div>
+      <a href="/groups" class="btn btn-secondary">Перейти к списку групп</a>
+    </div>
+  </header>
+
+  <!-- форма добавления -->
+  <section>
+    <h2 class="section-title">Добавить студента</h2>
+    <form action="/students/add" method="post">
+      <div class="form-row">
+        <input type="text" name="name" placeholder="Имя" required>
+        <input type="text" name="lastName" placeholder="Фамилия" required>
+        <input type="text" name="firstName" placeholder="Отчество" required>
+        <input type="text" name="middleName" placeholder="Дополнительное имя" required>
+        <button type="submit" class="btn btn-primary">Добавить</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- форма фильтрации/поиска -->
+  <section>
+    <h2 class="section-title">Поиск и фильтрация</h2>
+    <form action="/students" method="get" class="toolbar">
+      <div class="form-row">
+        <input type="text" name="name" placeholder="Имя"
+               th:value="${nameFilter}">
+        <input type="text" name="lastName" placeholder="Фамилия"
+               th:value="${lastNameFilter}">
+        <input type="text" name="firstName" placeholder="Отчество"
+               th:value="${firstNameFilter}">
+        <label class="checkbox-label">
+          <input type="checkbox" name="includeDeleted"
+                 th:checked="${includeDeleted}">
+          Показывать логически удалённых
+        </label>
+      </div>
+      <button type="submit" class="btn btn-secondary">Применить фильтр</button>
+    </form>
+  </section>
+
+  <!-- список студентов и множественное удаление -->
+  <section>
+    <h2 class="section-title">Текущая страница студентов</h2>
+
+    <form action="/students/delete-many" method="post">
+      <table>
+        <thead>
+        <tr>
+          <th>Выбрать</th>
+          <th>Имя</th>
+          <th>Фамилия</th>
+          <th>Отчество</th>
+          <th>Доп. имя</th>
+          <th>Действия с записью</th>
+        </tr>
+        </thead>
+        <tbody>
+        <th:block th:each="student : ${students}">
+          <tr>
+            <td>
+              <input type="checkbox" name="ids" th:value="${student.id}"/>
+            </td>
+            <td>
+              <span th:text="${student.name}"></span>
+              <span th:if="${student.deleted}" class="badge-deleted">логически удалён</span>
+            </td>
+            <td th:text="${student.lastName}"></td>
+            <td th:text="${student.firstName}"></td>
+            <td th:text="${student.middleName}"></td>
+            <td>
+              <div class="actions">
+                <input type="hidden" name="id" th:value="${student.id}"/>
+                <input type="text" name="name" placeholder="Имя"/>
+                <input type="text" name="lastName" placeholder="Фамилия"/>
+                <input type="text" name="firstName" placeholder="Отчество"/>
+                <input type="text" name="middleName" placeholder="Дополнительное имя"/>
+                <button type="submit"
+                        class="btn btn-secondary"
+                        formaction="/students/update"
+                        formmethod="post">
+                  Обновить
+                </button>
+                <button type="submit"
+                        name="type"
+                        value="logical"
+                        class="btn btn-warning"
+                        formaction="/students/delete"
+                        formmethod="post">
+                  Логически
+                </button>
+                <button type="submit"
+                        name="type"
+                        value="physical"
+                        class="btn btn-danger"
+                        formaction="/students/delete"
+                        formmethod="post">
+                  Физически
+                </button>
+              </div>
+            </td>
+          </tr>
+        </th:block>
+        </tbody>
+      </table>
+
+      <div class="form-row" style="margin-top: 12px;">
+        <button type="submit" name="type" value="logical" class="btn btn-warning">
+          Логически удалить отмеченных
+        </button>
+        <button type="submit" name="type" value="physical" class="btn btn-danger">
+          Физически удалить отмеченных
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- пагинация -->
+  <section class="pagination">
+    <span th:text="'Страница ' + (${currentPage} + 1) + ' из ' + (${totalPages} == 0 ? 1 : ${totalPages})"></span>
+    <div class="pagination-links">
+      <a th:if="${currentPage > 0}"
+         th:href="@{/students(page=${currentPage - 1},name=${nameFilter},lastName=${lastNameFilter},firstName=${firstNameFilter},includeDeleted=${includeDeleted})}">
+        ◀ Предыдущая
+      </a>
+      <a th:if="${currentPage + 1 < totalPages}"
+         th:href="@{/students(page=${currentPage + 1},name=${nameFilter},lastName=${lastNameFilter},firstName=${firstNameFilter},includeDeleted=${includeDeleted})}">
+        Следующая ▶
+      </a>
+    </div>
+  </section>
+</main>
+</body>
+</html>
